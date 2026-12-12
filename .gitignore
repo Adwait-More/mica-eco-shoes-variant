@@ -13,3 +13,4 @@ final-qa-check.*
 qa-check*.*
 .vercel
 .env*
+.beasty_uploads/

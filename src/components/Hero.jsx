@@ -1,33 +1,50 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, CreditCard, Layers, PackageCheck, ShieldCheck } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { ArrowUpRight, Download } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Overlay } from './Modal'
+import { asset } from './Products'
 
-const benefits = [[Layers, '260–400 GSM Aero-Cotton™'], [ShieldCheck, '90-Day Shape Guarantee'], [PackageCheck, 'Micro-Batch Zero Dead Stock'], [CreditCard, 'Extra 5% Off Prepaid Orders']]
-const looks = ['campaign', 'layer', 'street']
-const captions = ['The everyday uniform', 'Heavyweight layers', 'After hours']
+const target = Date.parse('2026-12-23T18:00:00Z')
+const date = '23 December 2026 – 18:00 UTC'
+const calendar = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nocturn//Drop//EN','BEGIN:VEVENT','UID:nocturn-20261223@nocturn','DTSTAMP:20261212T000000Z','DTSTART:20261223T180000Z','DTEND:20261223T190000Z','SUMMARY:Nocturn — Next drop',`URL:${location.href.split('#')[0]}#shop`,'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Nocturn drops in 15 minutes','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
 
-export default function Hero() {
-  const [slide, setSlide] = useState(0)
-  return <>
-    <section id="top" aria-labelledby="campaign" className="hero dark">
-      <img className={looks[slide]} src={`/${looks[slide]}.webp`} alt="" fetchPriority="high"/>
-      <div className="hero-copy">
-        <span className="eyebrow"><b className="dot"/>Drop 01 <i/> Made in India</span>
-        <h1 id="campaign">STOP BUYING<br/> CLOTHES THAT DIE<br/> <em>IN 5 WASHES.</em></h1>
-        <p>Fast fashion shrinks, fades, and traps heat. Meet India's first climate-adaptive heavyweight streetwear—engineered for 3x lifespan at zero luxury markup.</p>
-        <div className="actions">
-          <a className="action lime" href="#shop">Shop Drop 01 <ArrowRight size={19}/></a>
-          <a className="action outline" href="#innovation">See the innovation <ArrowDown size={17}/></a>
-        </div>
-      </div>
-      <div className="slides">
-        <span className="look-caption">{captions[slide]}</span>
-        <small aria-live="polite">0{slide + 1} <i/> 03</small>
-        <button aria-label="Previous look" onClick={() => setSlide((slide + 2) % 3)}><ArrowLeft size={19}/></button>
-        <button aria-label="Next look" onClick={() => setSlide((slide + 1) % 3)}><ArrowRight size={19}/></button>
-      </div>
-    </section>
-    <ul aria-label="Shopping benefits" className="trust-strip">
-      {benefits.map(([Icon, text]) => <li key={text}><Icon size={22} strokeWidth={1.7}/>{text}</li>)}
-    </ul>
-  </>
+export default function Hero({ join }) {
+  const reduced = useReducedMotion()
+  return <section className="hero">
+    {['portrait','tee','bag','back','hoodie'].map(photo => <div key={photo} className={`shot ${photo}`}>
+      <motion.img src={asset(photo)} alt="" whileHover={reduced ? undefined : { scale:1.04, rotate:2 }} />
+    </div>)}
+    <div className="copy">
+      <small className="label">Nocturn — Est. after dark</small>
+      <h1>Not for<br/><span>Everyone<i>.</i></span></h1>
+      <p>Limited pieces. Unlimited nights.<br/>Streetwear for the ones outside the lines.</p>
+      <a className="action" href="#shop">Shop the drop <ArrowUpRight/></a>
+      <button className="text-link" onClick={join}>Join the next drop <ArrowUpRight/></button>
+    </div>
+  </section>
+}
+
+export function Transmission({ join }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()),1000)
+    return () => clearInterval(timer)
+  },[])
+  const seconds = Math.max(0, Math.ceil((target-now)/1000))
+  const values = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
+  return <section id="transmission">
+    <small className="label">Next transmission</small>
+    <h2>{seconds ? 'The night is coming.' : 'The drop is live.'}</h2>
+    <small>{date}</small>
+    <div className="clock" role="timer">{['Days','Hours','Minutes','Seconds'].map((unit,i) => <div key={unit}>{String(values[i]).padStart(2,'0')}<small>{unit}</small></div>)}</div>
+    {seconds ? <button className="text-link" onClick={join}>Don’t miss it <ArrowUpRight/></button> : <a className="text-link" href="#shop">Shop the drop <ArrowUpRight/></a>}
+  </section>
+}
+
+export function Reminder({close}) {
+  return <Overlay title="Next transmission" close={close}>
+    {Date.now() < target ? <><h2>Join the next drop<span>.</span></h2><small>{date}</small>
+      <p>Import the event into your calendar for a reminder 15 minutes before the drop.</p>
+      <a className="action" download="nocturn-drop.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendar)}`}>Add to calendar <Download/></a></> : <a className="action" href="#shop" onClick={close}>Shop the drop <ArrowUpRight/></a>}
+  </Overlay>
 }

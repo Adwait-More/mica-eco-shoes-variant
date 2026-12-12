@@ -1,31 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
-import { formatPrice, prices, totals } from '../prices'
+import { ArrowUpRight } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { formatPrice } from '../prices'
 
-const categories = {
-  'Oversized Tees': ['tee', 'Aero-Cotton™ dual-weave jersey, dropped shoulders and a triple-stitched rib collar.'],
-  'Heavy Hoodies': ['layer', 'Brushed cotton fleece with a double-layer hood and roomy sleeves.'],
-  'Utility Cargos': ['layer', 'Nano-Shield cotton twill, adjustable waist and zip-off utility pockets.'],
-  'Co-ords': ['set', 'Soft cotton stretch knit, tagless seams and four-way stretch joggers.'],
-}
-const sizes = ['S', 'M', 'L', 'XL']
-function garment(id, name, category, price, gsm) {
-  const [group, description] = categories[category]
-  return { id, name, category, price, gsm, group, description, sizes, img: `/${id}.webp` }
-}
+export const asset = name => `${import.meta.env.BASE_URL}nocturn/${name}.webp`
+const sizes = ['XS','S','M','L','XL','XXL']
+const products = [
+  ['tee','No Signal Graphic Tee',48,'Washed black cotton with a distressed front graphic. Oversized fit.',sizes],
+  ['bag','Utility Crossbody Bag',65,'Compact nylon body with a zip closure and adjustable strap.'],
+  ['hoodie','Concrete Oversized Hoodie',110,'Heavyweight grey fleece with a dropped shoulder and ribbed cuffs.',sizes],
+  ['hat','Night Shift Beanie',28,'Black rib knit with a deep fold-over cuff.']
+].map(([id,name,price,description,sizes=['One size']]) => ({id,name,price,description,sizes,img:asset(id)}))
 
-export const products = [
-  garment('01', 'Chalk Box Tee', 'Oversized Tees', prices.oversizedTee, 260),
-  garment('02', 'Ash Loop Hoodie', 'Heavy Hoodies', prices.heavyweightHoodie, 400),
-  garment('03', 'Field Utility Cargos', 'Utility Cargos', prices.utilityCargos, 320),
-  garment('04', 'Cloud Co-ord', 'Co-ords', prices.adaptiveCoords, 300),
-  garment('05', 'Ink Heavy Tee', 'Oversized Tees', prices.oversizedTeePremium, 300),
-  garment('06', 'Night Shift Hoodie', 'Heavy Hoodies', prices.heavyweightHoodie, 400),
-  garment('07', 'Sand Transit Cargos', 'Utility Cargos', prices.utilityCargos, 320),
-  garment('08', 'Indigo Track Co-ord', 'Co-ords', prices.adaptiveCoords, 340),
-]
-
-const bagKey = 'rawform-cart'
+const bagKey = 'nocturn-cart'
 
 function readBag() {
   try {
@@ -63,51 +50,17 @@ export function useCart() {
   }
 }
 
-export default function Products({ onAdd, view }) {
-  const [filter, setFilter] = useState('All')
-  const visible = products.filter(item => filter === 'All' || item.category === filter)
-  return <section id="shop" className="section rf-catalog">
-    <div className="section-label">Collection</div><h2>Shop Drop 01</h2>
-    <div className="filters" role="group" aria-label="Filter collection">
-      {['All', ...Object.keys(categories)].map(name =>
-        <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}
-    </div>
-    <div className="rf-grid">
-      {visible.map(product => <article key={product.id}>
-        <div className="rf-image">
-          <button onClick={() => view(product)} aria-label={`View ${product.name}`}>
-            <img src={product.img} alt={product.name} loading="lazy"/>
-          </button>
-          <div className="rf-sizes">
-            {product.sizes.map(size => <button key={size} aria-label={`Add ${product.name}, size ${size} to bag`}
-              onClick={() => onAdd(product, size)}>{size}</button>)}
-          </div>
-        </div>
-        <small>{product.gsm} GSM</small>
-        <div className="rf-info"><h3>{product.name}</h3><span>{formatPrice(product.price)}</span></div>
-        <button className="rf-quick" onClick={() => view(product)}>Quick view <Plus size={18}/></button>
-      </article>)}
-    </div>
-    <Uniform onAdd={onAdd}/>
+export default function Products({view}) {
+  const reduced = useReducedMotion()
+  return <section className="chapter" id="shop">
+    <small>01 / The current chapter</small>
+    <h2>Afterhours<span>.</span></h2>
+    <p>Heavyweight essentials. Made for life after the last train.</p>
+    <a href="#pieces" className="text-link">Explore all pieces <ArrowUpRight/></a>
+    <div className="products" id="pieces">{products.map(product =>
+      <motion.button key={product.id} initial={reduced ? false : {y:18}} whileInView={{y:0}} viewport={{once:true}} onClick={() => view(product)}>
+        <div className="piece"><img loading="lazy" src={product.img} alt={product.name} onError={e => {e.currentTarget.hidden=true}}/><small>Drop / 010</small><small>Available</small><ArrowUpRight/></div>
+        <strong>{product.name}</strong><small>View piece ↗</small>{formatPrice(product.price)}
+      </motion.button>)}</div>
   </section>
-}
-
-function Uniform({ onAdd }) {
-  const [pair, setPair] = useState([products[0], products[2]])
-  const [fit, setFit] = useState(['M', 'M'])
-  const { net, subtotal } = totals(pair.map(p => ({ ...p, quantity: 1 })))
-  return <article className="uniform">
-    <div className="looks">{pair.map(p => <img key={p.id} src={p.img} loading="lazy" alt={p.name}/>)}</div>
-    <div><h3>Build Your Uniform</h3><p>Pair any tee with cargos or a hoodie for an automatic 10% off.</p>
-      {pair.map((p, i) => <div className="pair" key={p.group}>
-        <select aria-label={i ? 'Cargo or hoodie' : 'Tee'} value={p.id} onChange={e => setPair(pair.map(item => item === p ? products.find(x => x.id === e.target.value) : item))}>
-          {products.filter(x => x.group === p.group).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
-        </select>
-        <select aria-label={p.name + ' size'} value={fit[i]} onChange={e => setFit(fit.map((s,j) => i === j ? e.target.value : s))}>
-          {sizes.map(s => <option key={s}>{s}</option>)}
-        </select>
-      </div>)}
-      <button className="action dark" onClick={() => pair.forEach((p,i) => onAdd(p,fit[i]))}>Add bundle <span><s>{formatPrice(subtotal)}</s> {formatPrice(net)}</span></button>
-    </div>
-  </article>
 }
