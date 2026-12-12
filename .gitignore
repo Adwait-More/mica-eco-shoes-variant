@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+preview.png
+smoke_preview.png
+preview_desktop.png
+preview_mobile.png
+screenshot-*.png
+STAGE*_QA*.md
+final-qa-check.*
+qa-check*.*
+.vercel
+.env*
