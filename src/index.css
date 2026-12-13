@@ -148,6 +148,12 @@ article img { height:100%; max-height:125px }
   .panel h2 { font-size:30px; margin-bottom:12px }
   .panel p { margin:14px 0 }
 }
+@media(max-width:480px) {
+  .hero { padding:42vw 0 45vw }
+  .shot.bag, .shot.back, .shot.hoodie { display:none }
+  .portrait { width:32vw; height:48vw; left:-12vw; top:2vw }
+  .tee { width:30vw; height:45vw; right:-12vw; top:6vw }
+}
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior:auto }
   * { transition:none!important }
